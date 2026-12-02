@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Glyph } from './Glyph';
 import { isResolved, isSkipped, POINTS, type Step, type StepAdvice } from '../engine';
 import { useT, type Messages } from '../i18n';
@@ -20,14 +21,20 @@ interface Props {
   advice?: Record<string, StepAdvice>;
   onToggle: (id: string) => void;
   onSkip: (id: string) => void;
+  /** Starts folded to its header (tab layout: the routine that isn't due now). */
+  folded?: boolean;
+  /** R11: tonight's LED program, replacing the generic LED text. */
+  ledText?: { name: string; what: string };
+  /** A short optional line under the steps (not a step: it doesn't count for progress). */
+  note?: string;
 }
 
-function stepText(t: Messages, s: Step, p: StepProduct | undefined): { name: string; what: string } {
+function stepText(t: Messages, s: Step, p: StepProduct | undefined, ledText?: { name: string; what: string }): { name: string; what: string } {
   const r = t.routine;
   const full = p ? `${p.brand} ${p.name}`.trim() : '';
   switch (s.role) {
     case 'led':
-      return r.led;
+      return ledText ?? r.led;
     case 'treatment':
       return p
         ? { name: full, what: p.howTo }
@@ -43,13 +50,17 @@ function stepText(t: Messages, s: Step, p: StepProduct | undefined): { name: str
   }
 }
 
-export function RoutineCard({ kind, title, subtitle, steps, checks, productById, advice = {}, onToggle, onSkip }: Props) {
+export function RoutineCard({ kind, title, subtitle, steps, checks, productById, advice = {}, onToggle, onSkip, folded = false, ledText, note }: Props) {
   const t = useT();
+  const [open, setOpen] = useState(!folded);
   const done = steps.filter((s) => isResolved(checks, s.id)).length;
   const complete = steps.length > 0 && done === steps.length;
   return (
-    <div className={`rcard${complete ? ' complete' : ''}`}>
-      <div className="rhead">
+    <div className={`rcard${complete ? ' complete' : ''}${open ? '' : ' folded'}`}>
+      <div
+        className={`rhead${folded ? ' foldable' : ''}`}
+        {...(folded ? { role: 'button', tabIndex: 0, 'aria-expanded': open, onClick: () => setOpen(!open), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!open); } } } : {})}
+      >
         <div className={`badge ${kind === 'am' ? 'sun' : 'moon'}`}>{kind === 'am' ? <Glyph emoji="☀" icon="sun" size={20} /> : <Glyph emoji="☾" icon="moon" size={20} />}</div>
         <div><h2>{title}</h2><div className="sub">{subtitle}</div></div>
         <div className="prog">
@@ -57,9 +68,10 @@ export function RoutineCard({ kind, title, subtitle, steps, checks, productById,
           <div className="bar"><i style={{ width: `${steps.length ? (done / steps.length) * 100 : 0}%` }} /></div>
         </div>
       </div>
+      {open && <>
       <div>
         {steps.map((s, i) => {
-          const text = stepText(t, s, s.productId !== undefined ? productById(s.productId) : undefined);
+          const text = stepText(t, s, s.productId !== undefined ? productById(s.productId) : undefined, ledText);
           const skipped = isSkipped(checks, s.id);
           const adv = advice[s.id];
           const isDone = !!checks[s.id];
@@ -100,7 +112,9 @@ export function RoutineCard({ kind, title, subtitle, steps, checks, productById,
           );
         })}
       </div>
+      {note && <p className="rnote">{note}</p>}
       <div className="alldone">{t.routine.allDone(kind === 'am')} <span className="plus">+{POINTS.routineComplete}</span></div>
+      </>}
     </div>
   );
 }

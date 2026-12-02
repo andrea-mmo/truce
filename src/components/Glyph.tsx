@@ -4,7 +4,7 @@
  */
 export type IconName =
   | 'alert' | 'calendar' | 'book' | 'activity' | 'sprout' | 'search' | 'check'
-  | 'sun' | 'moon' | 'flame' | 'camera' | 'image';
+  | 'sun' | 'moon' | 'flame' | 'camera' | 'image' | 'trash' | 'columns' | 'slider';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   alert: <><path d="M12 3 2.5 20h19L12 3z" /><path d="M12 10v4M12 17.5v.01" /></>,
@@ -18,12 +18,16 @@ const PATHS: Record<IconName, React.ReactNode> = {
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   flame: <path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.5 2.6-5.6 3.5-9 1.9 1.4 3 3 3.2 5 1-1 1.6-2.2 1.8-3.6 2.5 2 4.5 4.8 4.5 7.6 0 3.4-2.6 6-6.5 6z" />,
   camera: <><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+  trash: <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" />,
+  columns: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M12 4.5v15" /></>,
+  slider: <><path d="M12 3v18" /><path d="m8 9-3 3 3 3M16 9l3 3-3 3" /></>,
   image: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 18 5-5 4 4 3-3 4 4" /></>,
 };
 
-export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+/** `always`: shown in every style (for icons with no emoji twin). */
+export function Icon({ name, size = 18, always }: { name: IconName; size?: number; always?: boolean }) {
   return (
-    <svg className="lineicon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    <svg className={always ? 'lineicon always' : 'lineicon'} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[name]}
     </svg>

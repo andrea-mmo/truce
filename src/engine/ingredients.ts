@@ -59,15 +59,21 @@ export function buildIndex(db: IngredientDb): IngredientIndex {
   return idx;
 }
 
-/** Split an INCI list on commas, ignoring commas inside parentheses. */
+/**
+ * Split an INCI list on commas, ignoring commas inside parentheses and
+ * commas between digits (chemical locants such as "1,2-Hexanediol").
+ */
 export function splitInci(text: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let cur = '';
-  for (const ch of text.replace(/\r?\n/g, ' ')) {
+  const chars = [...text.replace(/\r?\n/g, ' ')];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
     if (ch === '(' || ch === '[') depth++;
     if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
-    if ((ch === ',' || ch === ';' || ch === '、') && depth === 0) {
+    const locant = ch === ',' && /\d/.test(chars[i - 1] ?? '') && /\d/.test(chars[i + 1] ?? '');
+    if ((ch === ',' || ch === ';' || ch === '、') && depth === 0 && !locant) {
       parts.push(cur);
       cur = '';
     } else cur += ch;

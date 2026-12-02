@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { SEED_TRIAGE, seedSettings } from '../data/seed';
 import {
   toYmd, triageFromProfile, type Challenge, type DiaryDay, type DiaryTag, type PlanState, type Profile, type ResetVerdict,
-  type Settings, type TriageId,
+  type Settings, type Sweat, type TriageId,
 } from '../engine';
 import { db, type DailyNote, type WeeklyLog } from './db';
 import { newId } from './ids';
@@ -104,29 +104,58 @@ export function useDailyNote(date: string): DailyNote | null | undefined {
 }
 
 export function useRecentNotes(limit = 5): DailyNote[] {
-  return useLiveQuery(() => db.dailyNotes.orderBy('date').reverse().limit(limit).toArray(), [limit]) ?? [];
+  return useLiveQuery(async () => (await db.dailyNotes.orderBy('date').reverse().filter(hasDiaryContent).limit(limit).toArray()), [limit]) ?? [];
 }
 
-/** Empty note → the entry is removed. */
-/** Saves the text and/or the tags of a day; an entry with neither is removed. */
-async function saveDailyEntry(date: string, patch: { note?: string; tags?: DiaryTag[] }) {
+/**
+ * Saves the text, tags, sports and sweat of a day. `sports` is kept even
+ * when empty: it means she decided (so fixed sports no longer pre-fill it).
+ * An entry with nothing at all is removed.
+ */
+async function saveDailyEntry(date: string, patch: { note?: string; tags?: DiaryTag[]; sports?: string[]; sweat?: Sweat | null }) {
   await db.transaction('rw', db.dailyNotes, async () => {
     const cur = await db.dailyNotes.get(date);
     const note = patch.note ?? cur?.note ?? '';
     const tags = patch.tags ?? cur?.tags ?? [];
-    if (!note.trim() && tags.length === 0) await db.dailyNotes.delete(date);
-    else await db.dailyNotes.put({ date, note, tags, updatedAt: Date.now() });
+    const sport = tags.includes('sport');
+    // Sports and sweat only make sense with the 'sport' tag: unmarking it clears them.
+    const sports = patch.sports !== undefined ? (sport ? patch.sports : []) : sport ? cur?.sports : cur?.sports && [];
+    const sweat = sport ? (patch.sweat === undefined ? cur?.sweat : patch.sweat ?? undefined) : undefined;
+    if (!note.trim() && tags.length === 0 && sports === undefined) await db.dailyNotes.delete(date);
+    else await db.dailyNotes.put({ date, note, tags, ...(sports !== undefined ? { sports } : {}), ...(sweat ? { sweat } : {}), updatedAt: Date.now() });
   });
 }
 
-export const saveDailyNote = (date: string, note: string) => saveDailyEntry(date, { note });
-export const saveDailyTags = (date: string, tags: DiaryTag[]) => saveDailyEntry(date, { tags });
+/** Has something to show in the diary (not just "no sport today"). */
+export const hasDiaryContent = (n: DailyNote) => !!n.note.trim() || (n.tags ?? []).length > 0;
 
-/** Diary entries of the last `days` days (tags only), for tips and alarms. */
+export const saveDailyNote = (date: string, note: string) => saveDailyEntry(date, { note });
+/** Tags and sports together, so a pre-filled fixed sport is stored as she sees it. */
+export const saveDailyTags = (date: string, tags: DiaryTag[], sports: string[]) => saveDailyEntry(date, { tags, sports });
+export const saveDailySweat = (date: string, tags: DiaryTag[], sports: string[], sweat: Sweat | null) => saveDailyEntry(date, { tags, sports, sweat });
+export const saveDailySports = (date: string, tags: DiaryTag[], sports: string[]) => saveDailyEntry(date, { tags, sports });
+
+/** Sports the person added with "+ Other" (names). In kv, so it syncs and goes in backups. */
+export function useCustomSports(): string[] {
+  return useLiveQuery(async () => (await getKv<string[]>('customSports')) ?? []) ?? [];
+}
+
+export async function addCustomSport(name: string) {
+  const clean = name.trim().slice(0, 30);
+  if (!clean) return;
+  const cur = (await getKv<string[]>('customSports')) ?? [];
+  if (!cur.some((s) => s.toLowerCase() === clean.toLowerCase())) await setKv('customSports', [...cur, clean]);
+}
+
+const toDiaryDay = (n: DailyNote): DiaryDay => ({
+  date: n.date, tags: n.tags ?? [], ...(n.sports !== undefined ? { sports: n.sports } : {}), ...(n.sweat ? { sweat: n.sweat } : {}),
+});
+
+/** Diary entries of the last `days` days (tags and sports), for tips and alarms. */
 export function useRecentDiary(today: Date, days = 31): DiaryDay[] {
   const from = toYmd(new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1)));
   return useLiveQuery(
-    async () => (await db.dailyNotes.where('date').aboveOrEqual(from).toArray()).map((n) => ({ date: n.date, tags: n.tags ?? [] })),
+    async () => (await db.dailyNotes.where('date').aboveOrEqual(from).toArray()).map(toDiaryDay),
     [from],
   ) ?? [];
 }
@@ -139,7 +168,7 @@ export function useAllChecks(): Record<string, Record<string, boolean>> | undefi
 }
 
 export function useNoteDates(): string[] {
-  return useLiveQuery(() => db.dailyNotes.toCollection().primaryKeys()) ?? [];
+  return useLiveQuery(async () => (await db.dailyNotes.filter(hasDiaryContent).toArray()).map((n) => n.date)) ?? [];
 }
 
 export function useChallenge(): Challenge | null | undefined {
@@ -170,7 +199,7 @@ export async function deleteProduct(id: number) {
 
 /** Every diary day (tags only), for points that depend on past tags. */
 export function useAllDiary(): DiaryDay[] {
-  return useLiveQuery(async () => (await db.dailyNotes.toArray()).map((n) => ({ date: n.date, tags: n.tags ?? [] }))) ?? [];
+  return useLiveQuery(async () => (await db.dailyNotes.toArray()).map(toDiaryDay)) ?? [];
 }
 
 export const saveProfile = (p: Profile) => setKv('profile', p);

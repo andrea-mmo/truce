@@ -6,6 +6,9 @@ const index = buildIndex(db as IngredientDb);
 describe('INCI parsing', () => {
   it('splits on commas but not inside parentheses', () => {
     expect(splitInci('Water (Aqua, Eau), Glycerin, Parfum (Fragrance).')).toEqual(['Water (Aqua, Eau)', 'Glycerin', 'Parfum (Fragrance)']);
+    // Locants: "1,2-Hexanediol" is one ingredient; "Glycerin,1,2-Hexanediol" still splits once.
+    expect(splitInci('Water, 1,2-Hexanediol, Glycerin')).toEqual(['Water', '1,2-Hexanediol', 'Glycerin']);
+    expect(splitInci('Glycerin,1,2-Hexanediol')).toEqual(['Glycerin', '1,2-Hexanediol']);
   });
 
   it('normalises case, spaces, slashes and trailing dots', () => {

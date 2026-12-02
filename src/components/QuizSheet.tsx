@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  emptyProfile, toYmd, WEEK_ORDER,
-  type BreakoutArea, type Challenge, type Concern, type Dow, type Makeup, type Profile, type Salon, type SkinType, type Supplement,
+  emptyProfile, toYmd,
+  type BreakoutArea, type Challenge, type Concern, type Makeup, type Profile, type Salon, type SkinType, type Supplement,
 } from '../engine';
 import { useT } from '../i18n';
 import { saveChallenge, saveProfile } from '../db/hooks';
@@ -99,12 +99,6 @@ export function QuizSheet({ initial, hasChallenge, today, onClose }: Props) {
         {step === 2 && (
           <div className="qbody">
             <div className="qlabel">{q9.sport}</div>
-            <div className="daypick">
-              {WEEK_ORDER.map((d) => (
-                <button key={d} type="button" className={p.sportDays.includes(d) ? 'on' : ''} aria-pressed={p.sportDays.includes(d)}
-                  onClick={() => set({ sportDays: toggle<Dow>(p.sportDays, d) })}>{t.common.dayShort[d]}</button>
-              ))}
-            </div>
             <p className="hint">{q9.sportHint}</p>
             <div className="qlabel">{q9.makeup}</div>
             <Choice value={p.makeup} options={Object.keys(pr.makeup) as Makeup[]} text={pr.makeup} onChange={(v) => set({ makeup: v })} />

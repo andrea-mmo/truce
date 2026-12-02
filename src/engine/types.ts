@@ -1,3 +1,5 @@
+import type { LedSettings } from './led';
+
 /** Day of week as returned by Date#getDay(): 0 = Sunday … 6 = Saturday. */
 export type Dow = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -15,14 +17,22 @@ export type TriageId = 'T1' | 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7';
 export interface Settings {
   /** Reset start date, YYYY-MM-DD (local). */
   start: string;
-  /** Climbing days → BHA those nights (R9). */
+  /** Climbing days → BHA those nights (R9). Kept equal to the climbing row of `sports`. */
   climb: Dow[];
+  /** Fixed sports and their weekdays (Ajustes). Undefined in older settings: only `climb` existed. */
+  sports?: { id: string; days: Dow[] }[];
+  /** Day the fixed sports were first set (YYYY-MM-DD): the diary is pre-filled from then on. */
+  sportsSince?: string;
   /** Retinol nights chosen by hand; null = automatic ramp-up (R6). */
   ret: Dow[] | null;
   /** Glycolic toner mornings (from its trial onwards). Max 2. */
   gly: Dow[];
   /** T4 (pregnancy, trying, breastfeeding): no retinoid nights at all. Set from the profile. */
   retinoidPaused?: boolean;
+  /** R11: LED mask programs in the chosen order. Undefined = not chosen yet. */
+  led?: LedSettings;
+  /** Sunday reminder on Today to take the weekly photo. Opt-in: undefined = off. */
+  photoReminder?: boolean;
 }
 
 export interface PlanState {

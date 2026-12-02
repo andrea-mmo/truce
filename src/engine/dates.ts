@@ -29,6 +29,28 @@ export function weekNumber(start: string, date: Date): number {
   return diff < 0 ? 0 : Math.floor(diff / 7) + 1;
 }
 
+/**
+ * Week of the weekly check-in (Seguimiento), Monday to Sunday, so Sunday is
+ * always its last day. Like ISO 8601 weeks: week 1 is the Monday–Sunday week
+ * holding at least 4 days of the plan (from the start date on). Days before
+ * that week still count as week 1. 0 = plan not started yet.
+ */
+export function checkInWeek(start: string, date: Date): number {
+  if (dayIndex(start, date) < 0) return 0;
+  const anchor = mondayOf(addDays(parseYmd(start), 3));
+  return Math.max(1, Math.floor(daysBetween(anchor, mondayOf(date)) / 7) + 1);
+}
+
+/** First and last day of a check-in week (see checkInWeek). Week 1 also takes
+ * the plan days before its Monday, so it can be longer than 7 days. */
+export function checkInWeekDays(start: string, week: number): { from: Date; to: Date } {
+  const begin = parseYmd(start);
+  const anchor = mondayOf(addDays(begin, 3));
+  const monday = addDays(anchor, (Math.max(1, week) - 1) * 7);
+  const from = week <= 1 && begin < anchor ? begin : monday;
+  return { from, to: addDays(monday, 6) };
+}
+
 export function dow(date: Date): Dow {
   return date.getDay() as Dow;
 }

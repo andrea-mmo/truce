@@ -10,7 +10,7 @@ import json, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Every CosIng lookup batch, by date it was checked.
-COSING_BATCHES = ["2026-11-21", "2026-11-22"]
+COSING_BATCHES = ["2026-11-21", "2026-11-22", "2026-11-25"]
 COSING_URL = "https://ec.europa.eu/growth/tools-databases/cosing/details/{}"
 
 ALIASES = {
@@ -61,6 +61,9 @@ ALIASES = {
     "BIS-ETHYLHEXYLOXYPHENOL METHOXYPHENYL TRIAZINE": ["BEMOTRIZINOL"],
     "TITANIUM DIOXIDE": ["CI 77891"],
     "ZINC OXIDE": ["CI 77947"],
+    # 2026-11-25 batch (COSRX Low pH Good Morning Gel Cleanser label).
+    "MELALEUCA ALTERNIFOLIA LEAF OIL": ["MELALEUCA ALTERNIFOLIA (TEA TREE) LEAF OIL", "TEA TREE OIL", "TEA TREE LEAF OIL"],
+    "OENOTHERA BIENNIS FLOWER EXTRACT": ["OENOTHERA BIENNIS (EVENING PRIMROSE) FLOWER EXTRACT", "EVENING PRIMROSE FLOWER EXTRACT"],
 }
 
 # ref: where the engine's rule comes from. All v0.1, pending review.

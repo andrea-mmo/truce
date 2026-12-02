@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { Glyph, type IconName } from './Glyph';
 import type { Banner, Phase } from '../engine';
 import { findPhase, parseYmd } from '../engine';
 import { fmtDate, useT } from '../i18n';
 import { saveTrialResult, saveVerdict } from '../db/hooks';
-import type { PlanState } from '../engine';
+import type { PlanState, TriageId } from '../engine';
 
 interface Props {
   banners: Banner[];
@@ -24,6 +25,35 @@ function Box({ cls, em, icon, children }: { cls: string; em: string; icon: IconN
   );
 }
 
+/** Triage stays pinned above the routine (REGLAS → A) but folds to one line;
+ *  T7 (pain, heat, pus or fever) is urgent, so it starts unfolded. */
+function TriageBox({ signals, canUndo }: { signals: TriageId[]; canUndo: boolean }) {
+  const t = useT();
+  const b9 = t.banners;
+  const [open, setOpen] = useState(signals.includes('T7'));
+  return (
+    <div className={`banner alert${open ? '' : ' folded'}`} role="alert">
+      <div className="em"><Glyph emoji="🩺" icon="alert" size={open ? 20 : 18} /></div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <button type="button" className="triage-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <b>{b9.triageTitle}</b>
+          <span className="triage-more">{open ? b9.triageLess : b9.triageMore(signals.length)}</span>
+        </button>
+        {open && (
+          <>
+            <ul>{signals.map((s) => <li key={s}>{t.triage[s]}</li>)}</ul>
+            {canUndo && (
+              <div className="acts">
+                <button className="pill no" onClick={() => saveVerdict('better')}>{b9.triageUndo}</button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Banners({ banners, plan, phases, day, nameOf, onOpenQuiz }: Props) {
   const t = useT();
   const b9 = t.banners;
@@ -34,17 +64,7 @@ export function Banners({ banners, plan, phases, day, nameOf, onOpenQuiz }: Prop
       {banners.map((b) => {
         switch (b.kind) {
           case 'triage':
-            return (
-              <Box key="triage" cls="alert" em="🩺" icon="alert">
-                <b>{b9.triageTitle}</b>
-                <ul>{b.signals.map((s) => <li key={s}>{t.triage[s]}</li>)}</ul>
-                {plan.resetVerdict === 'same' && (
-                  <div className="acts">
-                    <button className="pill no" onClick={() => saveVerdict('better')}>{b9.triageUndo}</button>
-                  </div>
-                )}
-              </Box>
-            );
+            return <TriageBox key="triage" signals={b.signals} canUndo={plan.resetVerdict === 'same'} />;
           case 'notStarted':
             return (
               <Box key="ns" cls="phase" em="🗓" icon="calendar">

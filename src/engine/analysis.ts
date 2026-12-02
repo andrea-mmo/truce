@@ -79,11 +79,22 @@ export const DECLARED_EXFOLIATION_WEIGHT: Partial<Record<ActiveClass, number>> =
 /** Peels are the strongest exfoliation step (weight scale 0–3). */
 export const PEEL_WEIGHT = 3;
 
+/**
+ * R4 (rinse-off, added 25-11-2026, pending review): a cleanser is on the skin
+ * for about a minute and then rinsed, so its exfoliant counts a quarter of a
+ * leave-on one. Source: the EU SCCS Notes of Guidance treat rinse-off and
+ * leave-on exposure differently (retention factor); 0.25 is a conservative
+ * value chosen for the app, not taken from the guidance.
+ */
+export const RINSE_OFF: Category[] = ['cleanser', 'oil-cleanser'];
+export const RINSE_OFF_FACTOR = 0.25;
+
 export function exfoliationWeight(p: Product, r: ProductReading): number {
   if (p.category === 'peel' && r.actives.some((a) => EXFOLIANTS.includes(a.activeClass))) return PEEL_WEIGHT;
   const fromInci = Math.max(0, ...r.parsed.map((x) => x.ingredient?.exfoliationWeight ?? 0));
   const declared = Math.max(0, ...r.actives.filter((a) => a.origin === 'declared').map((a) => DECLARED_EXFOLIATION_WEIGHT[a.activeClass] ?? 0));
-  return Math.max(fromInci, declared);
+  const weight = Math.max(fromInci, declared);
+  return RINSE_OFF.includes(p.category) ? weight * RINSE_OFF_FACTOR : weight;
 }
 
 /** Comedone score for D4: C1 4, C2 3, C3 2, C4 1. */
@@ -193,6 +204,19 @@ export function uncertaintyPoints(a: Analyzed): number {
   return !a.reading.hasInci && UNCERTAINTY_CATEGORIES.includes(a.product.category) ? UNCERTAINTY_POINTS : 0;
 }
 
+/**
+ * D2 (added 25-11-2026, pending review): a cleanser whose exfoliant is a minor
+ * ingredient (not in the first 5, not declared on the pack) is not paused or
+ * kept "for its class": it doesn't count as the BHA/AHA product of the routine.
+ * It still counts towards the R4 load (at a quarter) and towards R7.
+ */
+export function isMinorRinseOffExfoliant(a: Analyzed): boolean {
+  if (!RINSE_OFF.includes(a.product.category) || a.exfoliation === 0) return false;
+  if (a.reading.actives.some((x) => x.origin === 'declared' && EXFOLIANTS.includes(x.activeClass))) return false;
+  const exfIngredients = a.reading.parsed.filter((x) => x.ingredient?.activeClass && EXFOLIANTS.includes(x.ingredient.activeClass));
+  return exfIngredients.length > 0 && exfIngredients.every((x) => x.position > TOP_POSITIONS);
+}
+
 /** Which exfoliant to keep first: a dedicated treatment, then toners… */
 const KEEP_PREFERENCE: Category[] = ['treatment', 'toner', 'serum', 'cleanser', 'mask', 'peel'];
 
@@ -208,7 +232,7 @@ export function proposeReset(items: Analyzed[]): ResetProposal {
   }
 
   // Exfoliants: keep the preferred one per class, pause the rest, then trim by load.
-  const exf = items.filter((a) => a.exfoliation > 0 && !pause.has(id(a)));
+  const exf = items.filter((a) => a.exfoliation > 0 && !pause.has(id(a)) && !isMinorRinseOffExfoliant(a));
   const rank = (a: Analyzed) => KEEP_PREFERENCE.indexOf(a.product.category);
   const keepers = new Set<number>();
   for (const cls of EXFOLIANTS) {
@@ -221,7 +245,8 @@ export function proposeReset(items: Analyzed[]): ResetProposal {
   while (exfoliationLoad(kept).load > R4_WARN) {
     const worst = exfoliationLoad(kept).contributions
       .map((c) => items.find((a) => id(a) === c.id)!)
-      .sort((a, b) => rank(b) - rank(a))[0];
+      // A cleanser with a minor exfoliant is the base of the routine: trimmed last.
+      .sort((a, b) => Number(isMinorRinseOffExfoliant(a)) - Number(isMinorRinseOffExfoliant(b)) || rank(b) - rank(a))[0];
     pause.set(id(worst), 'exfoliation');
     kept = items.filter((a) => !pause.has(id(a)));
   }
@@ -232,7 +257,7 @@ export function proposeReset(items: Analyzed[]): ResetProposal {
   kept = items.filter((a) => !pause.has(id(a)));
 
   // D4: reintroduce paused products, except exfoliants repeating a class still in use (R7).
-  const keptExf = new Set(kept.flatMap((a) => a.reading.actives.map((x) => x.activeClass)).filter((c) => EXFOLIANTS.includes(c)));
+  const keptExf = new Set(kept.filter((a) => !isMinorRinseOffExfoliant(a)).flatMap((a) => a.reading.actives.map((x) => x.activeClass)).filter((c) => EXFOLIANTS.includes(c)));
   const paused = items.filter((a) => pause.has(id(a)));
   const redundant = paused.filter((a) => a.reading.actives.some((x) => keptExf.has(x.activeClass)));
   const candidates = paused.filter((a) => !redundant.includes(a));

@@ -34,6 +34,15 @@ describe('diary tags (REGLAS F)', () => {
     expect(tips([d(0, 'newProduct')], toYmd(addDays(today, -6 * 7)))).toContainEqual(['newProductInTrial', 'F3']);
   });
 
+  it('F8: sport tag today → R9 tip, once, not on a climbing day, not the day after', () => {
+    expect(tips([d(0, 'sport')])).toContainEqual(['afterSport', 'R9']);
+    expect(tips([d(-1, 'sport')]).map((x) => x[0])).not.toContain('afterSport');
+    const onClimb = computeTips({ phases, state: plan('2026-11-21'), week: 1, dow: 2, today, logs: [], diary: [d(0, 'sport')] }).map((x) => x.id);
+    expect(onClimb).not.toContain('afterSport');
+    const both = computeTips({ phases, state: plan('2026-11-21'), week: 1, dow: 0, today, logs: [], diary: [d(0, 'sport')], sportDays: [0] }).filter((x) => x.id === 'afterSport');
+    expect(both).toHaveLength(1);
+  });
+
   it('F4: makeup → double cleanse', () => {
     expect(tips([d(0, 'makeup')])).toContainEqual(['makeupDoubleCleanse', 'F4']);
   });

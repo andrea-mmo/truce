@@ -5,3 +5,4 @@
  * build has no demo code paths left in it.
  */
 export const IS_DEMO = import.meta.env.VITE_DEMO === '1';
+

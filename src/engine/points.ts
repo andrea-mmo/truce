@@ -1,4 +1,4 @@
-import { addDays, dayIndex, dow, parseYmd, toYmd, weekNumber } from './dates';
+import { addDays, dayIndex, dow, parseYmd, toYmd, weekNumber, checkInWeek } from './dates';
 import { buildEvening, buildMorning, TREATMENT_STEP_ID, type RoutineProduct } from './routine';
 import { type LogScore } from './tips';
 import { treatmentAdvice } from './advice';
@@ -83,7 +83,7 @@ export function dayPoints(input: ScoreInput, ymd: string): DayPoints {
   const { phases, products, state, checksByDate, noteDates, logs } = input;
   const date = parseYmd(ymd);
   const p = dayProgress(phases, products, state, date, checksByDate[ymd] ?? {});
-  const week = weekNumber(state.settings.start, date);
+  const week = checkInWeek(state.settings.start, date);
   // Skipping the treatment when the rules advise it (R10, F1, F2) earns the bonus.
   const listened = p.skippedTreatment && !!treatmentAdvice({ date, week, logs, diary: input.diary ?? [] });
   const total =

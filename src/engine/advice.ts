@@ -1,9 +1,9 @@
 /**
  * Turns today's rules into marks on the routine steps, so a tip like
  * "esta noche, sin tratamiento" shows on the step itself. Same rules as the
- * tips (R10, F1, F2); the person still decides (nothing is skipped for her).
+ * tips (R10, F1, F2; F10 lifts R10 for the day); the person still decides (nothing is skipped for her).
  */
-import { tagsOn, type DiaryDay } from './diary';
+import { skinCalmOn, tagsOn, type DiaryDay } from './diary';
 import { TREATMENT_STEP_ID, type RoutineProduct, type Step } from './routine';
 import { isIrritationActive, type LogScore } from './tips';
 
@@ -15,7 +15,7 @@ export interface StepAdvice {
 
 export interface AdviceInput {
   date: Date;
-  /** Raw plan week (0 = not started). */
+  /** Check-in week of `date` (checkInWeek: Monday–Sunday, 0 = not started); weekly logs go by it. */
   week: number;
   logs: LogScore[];
   diary: DiaryDay[];
@@ -24,7 +24,7 @@ export interface AdviceInput {
 /** What applies to the night treatment (step 3) on that day. */
 export function treatmentAdvice(i: AdviceInput): StepAdvice | null {
   if (tagsOn(i.diary, i.date, 0).includes('stinging')) return { kind: 'skip', ruleId: 'F1' };
-  if (i.week > 0 && isIrritationActive(i.logs, i.week)) return { kind: 'skip', ruleId: 'R10' };
+  if (i.week > 0 && isIrritationActive(i.logs, i.week) && !skinCalmOn(i.diary, i.date)) return { kind: 'skip', ruleId: 'R10' };
   if (tagsOn(i.diary, i.date, 0).includes('picked') || tagsOn(i.diary, i.date, -1).includes('picked')) {
     return { kind: 'caution', ruleId: 'F2' };
   }

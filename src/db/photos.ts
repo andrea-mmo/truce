@@ -49,7 +49,8 @@ async function requestPersistence() {
 
 export class PhotoReadError extends Error {}
 
-export async function addPhoto(date: string, file: Blob): Promise<void> {
+/** Saves a photo and returns its id. */
+export async function addPhoto(date: string, file: Blob): Promise<number> {
   let full, thumb;
   try {
     full = await reencode(file, FULL_MAX, 0.85);
@@ -57,8 +58,10 @@ export async function addPhoto(date: string, file: Blob): Promise<void> {
   } catch {
     throw new PhotoReadError('unreadable');
   }
-  await db.photos.add({ id: newId(), date, blob: full.blob, thumb: thumb.blob, w: full.w, h: full.h, createdAt: Date.now() });
+  const id = newId();
+  await db.photos.add({ id, date, blob: full.blob, thumb: thumb.blob, w: full.w, h: full.h, createdAt: Date.now() });
   void requestPersistence();
+  return id;
 }
 
 export const deletePhoto = (id: number) => db.photos.delete(id);

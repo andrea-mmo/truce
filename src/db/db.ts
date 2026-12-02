@@ -3,7 +3,7 @@ import { LEGACY_PROFILE_NAME, LEGACY_STEP_PRODUCTS, LEGACY_TRIALS, SEED_PRODUCTS
 import { isSummer, parseYmd } from '../engine/dates';
 import { productKey, routineDefaults, type Product } from '../engine/products';
 import { emptyProfile, type Profile } from '../engine/profile';
-import type { DiaryTag } from '../engine/diary';
+import type { DiaryTag, Sweat } from '../engine/diary';
 import { toYmd } from '../engine/dates';
 
 /** Everything stays on this device (local-first, CLAUDE.md principle 4). */
@@ -14,6 +14,10 @@ export interface DailyNote {
   note: string;
   /** Fixed diary tags (REGLAS.md → F). Optional: older entries have none. */
   tags?: DiaryTag[];
+  /** Sports of the day (with the 'sport' tag, F8). Optional: older entries have none. */
+  sports?: string[];
+  /** F9: how much she sweated (1–3), with the 'sport' tag. */
+  sweat?: Sweat;
   updatedAt: number;
 }
 /**

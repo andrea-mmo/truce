@@ -7,9 +7,11 @@
  * messages.test.ts).
  */
 import type {
-  ActiveClass, BadgeId, BreakoutArea, Category, ChallengeWarning, Concern, DiaryTag, FitIssue, Makeup, PauseReason,
+  ActiveClass, BadgeId, LedMode, BreakoutArea, Category, ChallengeWarning, Concern, DiaryReplyId, DiaryTag, FitIssue, Makeup, PauseReason,
   ProductRuleId, ProductStatus, RoutineFinding, Salon, SkinType, Supplement, TagLabel, Tip, TipId, Treatment, TriageId,
 } from '../engine';
+import type { BuiltinSport } from '../engine/diary';
+import type { WeeklyReplyId } from '../engine/weekly';
 import type { BackupErrorCode } from '../db/backup';
 import type { LabelError } from '../label/label';
 import type { LookupError } from '../barcode/barcode';
@@ -86,11 +88,20 @@ export const es = {
     tabToday: 'Hoy',
     tabProducts: 'Productos',
     tabPhotos: 'Fotos',
+    tabDiary: 'Diario',
+    tabPlan: 'Plan',
+    tabMe: 'Yo',
+    skinToday: '¿Cómo va tu piel hoy?',
+    photoDue: 'Toca la foto de la semana',
+    photoDueHint: 'Domingo: misma luz y mismos ángulos que la última vez.',
+    meProfile: 'Mi perfil de piel',
+    meSettings: 'Ajustes',
+    meSettingsHint: 'Días de escalada, retinol, copias, idioma y estilo',
     morning: 'Mañana',
     evening: 'Noche',
     steps: (n: number) => `${n} pasos`,
     tonight: (isToday: boolean, t: string) => `${isToday ? 'Hoy toca' : 'Tocaba'}: ${t}`,
-    foot: 'Guía orientativa, no sustituye la consulta con un dermatólogo. Tus marcas, notas, fotos y ajustes se guardan solo en este dispositivo.',
+    foot: 'Guía orientativa, no sustituye la consulta con un dermatólogo. Tus marcas, notas, fotos y ajustes se guardan en tu dispositivo y, si activas la sincronización, viajan cifrados entre tus dispositivos.',
     clearToday: 'Desmarcar hoy',
     clearDay: 'Desmarcar este día',
   },
@@ -153,6 +164,8 @@ export const es = {
 
   banners: {
     triageTitle: 'Esto conviene que lo vea un profesional',
+    triageMore: (n: number) => (n === 1 ? 'Ver el motivo' : `Ver los ${n} motivos`),
+    triageLess: 'Ocultar',
     triageUndo: 'Me he equivocado, sí mejoró',
     notStartedTitle: 'El reset aún no ha empezado',
     notStartedBody: (date: string) => `Empieza el ${date}. Cámbialo en ⚙ si quieres empezar hoy.`,
@@ -179,7 +192,13 @@ export const es = {
   },
 
   routine: {
-    led: { name: 'Máscara LED Shark', what: 'Sobre la piel limpia y seca, antes de sérums y cremas' },
+    led: { name: 'Máscara LED Shark', what: 'Sobre la piel limpia y seca, antes de sérums y cremas. Una sesión al día (indicación de Shark). Elige tu programa en ⚙.' },
+    ledProgram: (mode: string, min: number, week: number | null) => ({
+      name: `Máscara LED · ${mode}, ${min} min`,
+      what: `${week ? `Semana ${week} de 8. ` : 'Mantenimiento tras tus ciclos. '}Sobre la piel limpia y seca, antes de sérums y cremas. Una sesión al día (indicación de Shark).`,
+    }),
+    ledMode: { clearing: 'Skin Clearing', aging: 'Better Aging', sustain: 'Skin Sustain' } satisfies Record<LedMode, string>,
+    eyeNote: 'Si quieres: frío para ojeras de la máscara (Under Eye Revive, 5–15 min). Es solo frío, sin luz.',
     treatmentNone: (t: string) => ({ name: `Tratamiento: ${t}`, what: 'No tienes ningún producto de este tipo en uso.' }),
     oilCleanseHow: 'Emulsiona bien con agua antes de aclarar',
     firstCleanse: (name: string) => `Primer lavado: ${name}`,
@@ -200,6 +219,7 @@ export const es = {
     title: 'Consejos para hoy',
     lead: 'Salen de las reglas del plan y de tu seguimiento. Toca "¿Por qué?" para ver de dónde viene cada uno.',
     why: '¿Por qué?',
+    more: (n: number) => `Ver ${n} ${n === 1 ? 'consejo más' : 'consejos más'}`,
     evidence: 'Regla del plan v0.1, pendiente de revisión profesional.',
   },
 
@@ -630,8 +650,8 @@ export const es = {
     concerns: '¿Qué te gustaría mejorar?',
     several: '(puedes marcar varias)',
     optional: '(opcional)',
-    sport: '¿Qué días haces deporte en el que sudas?',
-    sportHint: 'Esos días te recordará limpiarte al terminar. Las noches de BHA se eligen en Ajustes.',
+    sport: 'Deporte',
+    sportHint: 'Tus deportes fijos y sus días se eligen en Ajustes → Mis deportes fijos. Esos días te recordará limpiarte al terminar, y la escalada trae BHA esa noche.',
     makeup: '¿Con qué frecuencia te maquillas?',
     salon: '¿Te haces tratamientos en cabina, como limpiezas de cutis?',
     salonHint: 'Solo se apunta. Si te haces uno, márcalo también en el diario de ese día.',
@@ -656,15 +676,20 @@ export const es = {
 
   diary: {
     tag: {
+      skinBetter: 'Mi piel va mejor',
+      skinCalm: 'Piel bien',
+      skinDry: 'Piel seca o tirante',
       breakout: 'Brote nuevo',
-      stinging: 'Pica o arde',
+      stinging: 'Piel irritada',
       picked: 'Me he apretado granos',
       makeup: 'Me he maquillado',
+      sport: 'He hecho deporte',
       newProduct: 'Producto nuevo',
       supplement: 'Empecé un suplemento',
       period: 'Regla',
       badSleep: 'Dormí mal',
       stress: 'Estrés',
+      cold: 'Frío o calefacción',
       warningSigns: 'Dolor, calor, pus o fiebre',
     } satisfies Record<DiaryTag, string>,
     title: 'Diario',
@@ -674,10 +699,44 @@ export const es = {
     tagsLabel: 'Etiquetas del día',
     noteLabel: 'Nota del día',
     notePlaceholder: 'Hoy he notado…',
-    photosLink: (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'} · Ver en Fotos`,
-    photosAdd: 'Añadir fotos en la pestaña Fotos',
+    photosLink: (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'} este día · Ver`,
     last30: 'Últimos 30 días',
     previous: 'Notas anteriores',
+    savedEntry: 'Guardada',
+    sport: {
+      gym: 'Gym',
+      climbing: 'Escalada',
+      running: 'Correr',
+      swimming: 'Nadar',
+      hiking: 'Senderismo',
+    } satisfies Record<BuiltinSport, string>,
+    skinQuestion: '¿Cómo notas la piel hoy?',
+    skinQuestionPast: '¿Cómo notabas la piel ese día?',
+    skin: { skinCalm: 'Bien', skinDry: 'Seca o tirante', stinging: 'Irritada (pica o arde)' },
+    sportsLabel: 'Deportes del día',
+    sportsQuestion: '¿Qué has hecho? Puedes marcar varios.',
+    sportOther: 'Otro',
+    sportOtherLabel: 'Nombre del deporte',
+    sportOtherPlaceholder: 'Pádel, yoga…',
+    sportAdd: 'Añadir',
+    sweatQuestion: '¿Cuánto has sudado?',
+    sweat: { 1: 'Poco', 2: 'Normal', 3: 'Mucho' },
+    sweatChip: (level: string) => `Sudor: ${level.toLowerCase()}`,
+    sportFixedHint: 'Marcado por tus deportes fijos. Si no fuiste, desmárcalo.',
+    replyTitle: 'Truce te responde',
+    reply: {
+      warningSigns: 'Has marcado dolor, calor, pus o fiebre. Conviene que te vea un profesional sanitario pronto; mientras, mantén la rutina suave y no toques la zona.',
+      stinging: 'Si pica o arde, esta noche mejor sin tratamiento: limpieza suave e hidratante. Si se repite, apúntalo.',
+      picked: 'Intenta no tocar más. Esta noche, sin ácidos ni retinol sobre zonas abiertas o escocidas, y protector solar por la mañana.',
+      newProduct: 'Producto nuevo anotado. Lo ideal es probarlos de uno en uno, unas 2 semanas cada uno, para saber qué te sienta bien y qué no.',
+      makeup: 'Te has maquillado: esta noche, doble limpieza.',
+      climbing: 'Has escalado: esta noche toca BHA (ya sale en tu rutina de noche). No te toques la cara con las manos llenas de magnesio.',
+      sport: 'Has hecho deporte: lávate la cara con tu limpiador suave en cuanto termines y no te toques la cara con las manos sucias.',
+      skinBetter: '¡Qué bien! Queda anotado. Lo que te está funcionando, mejor no cambiarlo todo a la vez: si añades algo, que sea de uno en uno.',
+      skinCalm: 'Anotado: hoy notas la piel bien. Manda lo que notas hoy, así que esta noche sigue tu rutina normal aunque el seguimiento semanal marcara irritación. Si vuelve a picar, márcalo.',
+      logged: 'Anotado. Lo verás en «Últimos 30 días» para ir viendo patrones.',
+      noTags: 'Nota guardada. Si alguna etiqueta encaja, márcala: son las que usa la app para darte consejos.',
+    } satisfies Record<DiaryReplyId, string>,
   },
 
   photos: {
@@ -686,24 +745,22 @@ export const es = {
     readError: 'No he podido abrir esa foto. Si es del iPhone (formato HEIC) y estás en el ordenador, súbela desde el móvil o guárdala antes como JPG.',
     saveError: 'No se ha podido guardar la foto. Puede que no quede espacio en el dispositivo.',
     confirmDelete: '¿Borrar esta foto? No se puede deshacer.',
-    hint: '🔒 Las fotos se quedan solo en este dispositivo. Consejo: misma luz, misma distancia y la cara despejada.',
   },
 
   photosPage: {
-    todayTitle: 'Fotos de hoy',
-    todayLead: 'Una foto a la semana basta. Mismo sitio, luz de frente (mejor una ventana) y los mismos ángulos: los dos perfiles y de frente.',
-    galleryTitle: 'Todas las fotos',
-    galleryEmpty: 'Aquí irán apareciendo las fotos de otros días.',
+    startedOn: (d: string) => `Empezaste tu cambio el ${d}.`,
+    startsOn: (d: string) => `Tu cambio empieza el ${d}.`,
+    empty: 'Aún no hay fotos. Haz la primera: será tu «antes».',
+    oneMore: 'Haz otra foto otro día y aquí podrás compararlas.',
+    pickHint: (side: string) => `Toca una foto de abajo para ponerla en «${side}».`,
+    stripLabel: 'Tus fotos',
+    remind: 'Recordarme la foto cada domingo',
+    remindHint: 'Sale un aviso en «Hoy» si ese domingo aún no has hecho ninguna.',
   },
 
   compare: {
-    title: 'Comparar fotos',
-    empty: 'Cuando tengas al menos 2 fotos, aquí podrás ponerlas una al lado de la otra.',
     sameDay: 'Mismo día.',
     gap: (n: number) => `${n} ${n === 1 ? 'día' : 'días'} entre las dos.`,
-    light: 'Mira con la misma luz: los cambios de la piel son lentos y la luz engaña mucho.',
-    week: (w: number) => `sem. ${w}`,
-    nth: (n: number) => `${n}ª`,
     before: 'Antes',
     after: 'Después',
     modeLabel: 'Modo de comparación',
@@ -712,6 +769,11 @@ export const es = {
     beforeAlt: 'Foto de antes',
     afterAlt: 'Foto de después',
     sliderLabel: 'Deslizar entre antes y después',
+    zoomLabel: 'Zoom',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    zoomReset: 'Ver entera',
+    zoomHint: 'Pellizca una foto (o usa ＋) para acercar las dos a la vez. Doble toque para volver.',
   },
 
   game: {
@@ -791,7 +853,6 @@ export const es = {
 
   tracker: {
     title: 'Seguimiento',
-    week: (n: number) => `· semana ${n}`,
     lead: 'Puntúa del 0 (nada) al 5 (muchísimo). Ideal hacerlo cada domingo, con foto y la misma luz.',
     rows: {
       comedones: { label: 'Comedones', short: 'Comed.' },
@@ -802,6 +863,24 @@ export const es = {
     save: 'Guardar semana',
     history: 'Historial',
     weekRow: (n: number) => `Semana ${n}`,
+    thisWeek: 'esta semana',
+    prevWeek: 'Semana anterior',
+    nextWeek: 'Semana siguiente',
+    missing: (n: number) => `La semana ${n} está sin rellenar.`,
+    fill: 'Rellenar',
+    openWeek: (n: number) => `Abrir la semana ${n}`,
+    savedEntry: 'Semana guardada',
+    noScore: 'sin puntuar',
+    replyTitle: 'Truce te responde',
+    reply: {
+      irritationRepeated: 'Irritación de 3 o más dos semanas seguidas. Toca bajar la frecuencia de los activos: quita una noche de retinol en ⚙ o cambia alguna por azelaico. Si no mejora, coméntalo con un profesional. (R10)',
+      irritation: 'Has marcado irritación de 3 o más. Estos días, noches sin tratamiento: solo limpieza, crema y LED. (R10)',
+      compare: 'Comparado con la última semana puntuada:',
+      firstWeek: 'Semana guardada. La próxima vez verás aquí la comparación con esta.',
+      noScores: 'Semana guardada sin puntuaciones. Con ellas puedo compararla con la anterior.',
+    } satisfies Record<WeeklyReplyId, string>,
+    change: (label: string, from: number, to: number) =>
+      `${label}: ${from} → ${to}${to < from ? ' (baja)' : to > from ? ' (sube)' : ' (igual)'}`,
   },
 
   settings: {
@@ -824,7 +903,12 @@ export const es = {
     } satisfies Record<Theme, { name: string; hint: string }>,
     start: 'Día en que empecé el reset',
     startHint: 'Con esto calculo la semana y la fase en la que estás.',
-    climb: 'Días que escalo (BHA esas noches)',
+    climb: 'Mis deportes fijos',
+    sportsHint: 'Esos días el diario ya sale con el deporte marcado y te recuerda limpiarte al terminar. Escalada: BHA esa noche.',
+    sportsEmpty: 'Ninguno todavía.',
+    sportsAdd: 'Añadir deporte',
+    sportsRemove: (name: string) => `Quitar ${name}`,
+    sportsOtherPlaceholder: 'Otro deporte',
     retinol: 'Noches de retinol',
     retinolHint: {
       paused: 'En pausa: has indicado embarazo, búsqueda de embarazo o lactancia en tu perfil. Esas noches toca azelaico.',
@@ -835,6 +919,12 @@ export const es = {
     clash: (days: string) => `Ojo: ${days} es día de escalada, así que esa noche toca BHA y no retinol.`,
     gly: 'Mañanas de tónico glicólico (desde la semana 9)',
     glyHint: 'Como mucho 2 a la semana. Nunca la mañana siguiente a una noche de retinol.',
+    led: 'Máscara LED: programa',
+    ledSince: 'Empecé el primer ciclo el',
+    ledHint: 'Shark indica una sesión de luz al día: 8 semanas con cada programa y después Skin Sustain (4 min). Según Shark, Skin Clearing es para reducir acné y rojeces, y Better Aging para minimizar las líneas finas. El orden lo eliges tú.',
+    ledProfile: (names: string) => `Según tu perfil encajan: ${names}.`,
+    ledNow: (mode: string, week: number | null) => (week ? `Ahora: ${mode}, semana ${week} de 8.` : `Ahora: ${mode} (mantenimiento).`),
+    ledOff: 'Aún no has elegido programa.',
   },
 
   data: {
@@ -854,7 +944,7 @@ export const es = {
     restored: 'Datos restaurados.',
     restoreFailed: 'No se ha podido restaurar. Tus datos no han cambiado.',
     title: 'Tus datos',
-    intro: 'Todo se guarda solo en este dispositivo. Haz una copia de vez en cuando, y antes de cambiar de móvil o de navegador.',
+    intro: 'Todo se guarda en este dispositivo (y cifrado en la nube, si sincronizas). Haz una copia de vez en cuando, y antes de cambiar de móvil o de navegador.',
     lastBackup: (date: string) => `Última copia: ${date}.`,
     noBackup: 'Todavía no has hecho ninguna copia.',
     withPhotos: (n: number, bigger: boolean) => `Incluir fotos (${n})${bigger ? ' · el archivo será más grande' : ''}`,

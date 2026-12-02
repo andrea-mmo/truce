@@ -2232,6 +2232,42 @@
       ]
     },
     {
+      "inci": "CRYPTOMERIA JAPONICA LEAF EXTRACT",
+      "aliases": [],
+      "cosing": {
+        "id": "55594",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/55594",
+        "functions": [
+          "HUMECTANT"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/55594",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "CYCLOHEXASILOXANE",
       "aliases": [],
       "cosing": {
@@ -2652,6 +2688,42 @@
         {
           "kind": "cosing",
           "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/33742",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
+      "inci": "ETHYL HEXANEDIOL",
+      "aliases": [],
+      "cosing": {
+        "id": "33823",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/33823",
+        "functions": [
+          "SOLVENT"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/33823",
           "covers": [
             "inci",
             "functions",
@@ -4571,6 +4643,50 @@
       ]
     },
     {
+      "inci": "MELALEUCA ALTERNIFOLIA LEAF OIL",
+      "aliases": [
+        "MELALEUCA ALTERNIFOLIA (TEA TREE) LEAF OIL",
+        "TEA TREE OIL",
+        "TEA TREE LEAF OIL"
+      ],
+      "cosing": {
+        "id": "102660",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/102660",
+        "functions": [
+          "ANTIOXIDANT",
+          "FRAGRANCE",
+          "SKIN PROTECTING",
+          "PERFUMING",
+          "SKIN CONDITIONING - MISCELLANEOUS"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/102660",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "METHYLPARABEN",
       "aliases": [],
       "cosing": {
@@ -4711,6 +4827,42 @@
       ]
     },
     {
+      "inci": "NELUMBO NUCIFERA LEAF EXTRACT",
+      "aliases": [],
+      "cosing": {
+        "id": "83589",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/83589",
+        "functions": [
+          "SKIN CONDITIONING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/83589",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "NIACINAMIDE",
       "aliases": [
         "NICOTINAMIDE",
@@ -4841,6 +4993,45 @@
             "classification"
           ],
           "evidence": "pending-review"
+        }
+      ]
+    },
+    {
+      "inci": "OENOTHERA BIENNIS FLOWER EXTRACT",
+      "aliases": [
+        "OENOTHERA BIENNIS (EVENING PRIMROSE) FLOWER EXTRACT",
+        "EVENING PRIMROSE FLOWER EXTRACT"
+      ],
+      "cosing": {
+        "id": "57627",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/57627",
+        "functions": [
+          "ASTRINGENT"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/57627",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
         }
       ]
     },
@@ -5482,6 +5673,44 @@
       ]
     },
     {
+      "inci": "PINUS PALUSTRIS LEAF EXTRACT",
+      "aliases": [],
+      "cosing": {
+        "id": "36587",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/36587",
+        "functions": [
+          "TONIC"
+        ],
+        "annex": [
+          "III/112"
+        ],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/36587",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "POLYACRYLAMIDE",
       "aliases": [],
       "cosing": {
@@ -5817,6 +6046,42 @@
       ]
     },
     {
+      "inci": "PUERARIA LOBATA ROOT EXTRACT",
+      "aliases": [],
+      "cosing": {
+        "id": "58699",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/58699",
+        "functions": [
+          "HUMECTANT"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/58699",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "RETINAL",
       "aliases": [],
       "cosing": {
@@ -5984,6 +6249,42 @@
         {
           "kind": "cosing",
           "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/79666",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
+      "inci": "SACCHAROMYCES FERMENT",
+      "aliases": [],
+      "cosing": {
+        "id": "37570",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/37570",
+        "functions": [
+          "SKIN CONDITIONING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/37570",
           "covers": [
             "inci",
             "functions",
@@ -6292,6 +6593,45 @@
       ]
     },
     {
+      "inci": "SODIUM CHLORIDE",
+      "aliases": [],
+      "cosing": {
+        "id": "37813",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/37813",
+        "functions": [
+          "BULKING",
+          "FRAGRANCE",
+          "ORAL CARE",
+          "VISCOSITY CONTROLLING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/37813",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "SODIUM CITRATE",
       "aliases": [],
       "cosing": {
@@ -6475,6 +6815,43 @@
         {
           "kind": "cosing",
           "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/79583",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
+      "inci": "SODIUM LAUROYL METHYL ISETHIONATE",
+      "aliases": [],
+      "cosing": {
+        "id": "86105",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/86105",
+        "functions": [
+          "CLEANSING",
+          "SURFACTANT - CLEANSING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/86105",
           "covers": [
             "inci",
             "functions",
@@ -6844,6 +7221,42 @@
       ]
     },
     {
+      "inci": "STYRAX JAPONICUS BRANCH/FRUIT/LEAF EXTRACT",
+      "aliases": [],
+      "cosing": {
+        "id": "92208",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/92208",
+        "functions": [
+          "SKIN CONDITIONING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/92208",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "TETRAHEXYLDECYL ASCORBATE",
       "aliases": [],
       "cosing": {
@@ -7187,6 +7600,42 @@
       ]
     },
     {
+      "inci": "TRISODIUM ETHYLENEDIAMINE DISUCCINATE",
+      "aliases": [],
+      "cosing": {
+        "id": "59889",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/59889",
+        "functions": [
+          "CHELATING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/59889",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
       "inci": "TRITICUM VULGARE GERM OIL",
       "aliases": [
         "WHEAT GERM OIL"
@@ -7264,6 +7713,42 @@
         {
           "kind": "cosing",
           "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/80438",
+          "covers": [
+            "inci",
+            "functions",
+            "annex"
+          ],
+          "evidence": "official"
+        }
+      ]
+    },
+    {
+      "inci": "ULMUS DAVIDIANA ROOT EXTRACT",
+      "aliases": [],
+      "cosing": {
+        "id": "59937",
+        "url": "https://ec.europa.eu/growth/tools-databases/cosing/details/59937",
+        "functions": [
+          "SKIN CONDITIONING"
+        ],
+        "annex": [],
+        "checkedOn": "2026-11-25"
+      },
+      "activeClass": "none",
+      "exfoliationWeight": 0,
+      "watch": null,
+      "richEmollient": false,
+      "filmFormer": false,
+      "fragrance": false,
+      "dryingAlcohol": false,
+      "preservativeMarker": false,
+      "irritancy": "low",
+      "photosensitizing": false,
+      "pregnancyCaution": false,
+      "source": [
+        {
+          "kind": "cosing",
+          "ref": "https://ec.europa.eu/growth/tools-databases/cosing/details/59937",
           "covers": [
             "inci",
             "functions",

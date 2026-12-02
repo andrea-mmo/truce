@@ -1,5 +1,5 @@
-import { dayIndex, previousDow } from './dates';
-import { tagsOn, type DiaryDay } from './diary';
+import { checkInWeek, dayIndex, previousDow } from './dates';
+import { skinCalmOn, tagsOn, type DiaryDay } from './diary';
 import { isProductInTrial } from './phases';
 import { RETINOL_RAMP_WEEK, retinolMode, treatmentFor } from './schedule';
 import type { Dow, Phase, PlanState, TrialId } from './types';
@@ -32,6 +32,7 @@ export interface Tip {
 }
 
 export interface LogScore {
+  /** Check-in week (Monday–Sunday, see checkInWeek), not the plan week. */
   week: number;
   irritation: number | null;
 }
@@ -59,9 +60,15 @@ export const IRRITATION_LIMIT = 3;
 const irritated = (logs: LogScore[], week: number) =>
   (logs.find((l) => l.week === week)?.irritation ?? -1) >= IRRITATION_LIMIT;
 
-/** R10 is active for a plan week: irritation ≥ 3 that week or the one before. */
+const scored = (logs: LogScore[], week: number) => (logs.find((l) => l.week === week)?.irritation ?? null) !== null;
+
+/**
+ * R10 is active for a plan week: irritation ≥ 3 that week, or the week before
+ * while this one has no irritation score yet. The newest score wins
+ * (26-11-2026): a calm week ends last week's warning.
+ */
 export function isIrritationActive(logs: LogScore[], week: number): boolean {
-  return irritated(logs, week) || irritated(logs, week - 1);
+  return irritated(logs, week) || (!scored(logs, week) && irritated(logs, week - 1));
 }
 
 export function computeTips(ctx: TipContext): Tip[] {
@@ -79,8 +86,8 @@ export function computeTips(ctx: TipContext): Tip[] {
   }
   if (todayTags.includes('makeup')) tips.push({ id: 'makeupDoubleCleanse', ruleId: 'F4', severity: 'info' });
   else if (ctx.dailyMakeup) tips.push({ id: 'makeupDoubleCleanse', ruleId: 'C5', severity: 'info' });
-  // R9: sport day without a BHA night (climbing days already have their own banner).
-  if (ctx.sportDays?.includes(dow) && !s.climb.includes(dow)) tips.push({ id: 'afterSport', ruleId: 'R9', severity: 'info' });
+  // R9: sport day (profile, or F8 tag today) without a BHA night (climbing days already have their own banner).
+  if ((ctx.sportDays?.includes(dow) || todayTags.includes('sport')) && !s.climb.includes(dow)) tips.push({ id: 'afterSport', ruleId: 'R9', severity: 'info' });
   if (todayTags.includes('newProduct')) {
     const inTrial = (week > 0 && phases.some((p) => p.id !== 'reset' && p.id !== 'keep' && isProductInTrial(phases, p.id, week, state)))
       || (ctx.adhocTrials ?? []).some((t) => { const d = dayIndex(t.start, today); return d >= 0 && d < 14; });
@@ -91,10 +98,14 @@ export function computeTips(ctx: TipContext): Tip[] {
 
   if (week === 0) return sortTips(tips);
 
-  // R10: irritation ≥ 3 this week or last week → tonight without active.
-  const now = irritated(logs, week);
-  const before = irritated(logs, week - 1);
-  if (now || before) tips.push({ id: 'irritationTonight', ruleId: 'R10', severity: 'warn' });
+  // R10: irritation ≥ 3 this week (or last week, until this one is scored) → tonight without active.
+  // F10: if she says her skin is fine today, that wins for tonight.
+  // Weekly logs go by check-in week (Monday–Sunday), not by plan week.
+  const cw = checkInWeek(s.start, today);
+  const now = irritated(logs, cw);
+  const before = irritated(logs, cw - 1);
+  const active = isIrritationActive(logs, cw);
+  if (active && !skinCalmOn(diary, today)) tips.push({ id: 'irritationTonight', ruleId: 'R10', severity: 'warn' });
   if (now && before) tips.push({ id: 'irritationLowerFreq', ruleId: 'R10', severity: 'warn' });
 
   const tonight = treatmentFor(s, dow, week);
@@ -104,7 +115,7 @@ export function computeTips(ctx: TipContext): Tip[] {
 
   // R6: retinol ramp-up only without irritation.
   if (tonight === 'ret' && retinolMode(s, week) !== 'manual') {
-    if (week === RETINOL_RAMP_WEEK && (now || before)) {
+    if (week === RETINOL_RAMP_WEEK && active) {
       tips.push({ id: 'retinolHold', ruleId: 'R6', severity: 'warn' });
     } else if (week <= RETINOL_RAMP_WEEK) {
       tips.push({ id: 'retinolRamp', ruleId: 'R6', severity: 'info' });
@@ -137,7 +148,7 @@ export function computeTips(ctx: TipContext): Tip[] {
   }
 
   // Weekly check-in on Sunday if this week isn't scored yet.
-  if (dow === 0 && !logs.some((l) => l.week === week)) {
+  if (dow === 0 && !logs.some((l) => l.week === cw)) {
     tips.push({ id: 'weeklyCheckIn', ruleId: 'SPEC-3.7', severity: 'info' });
   }
 

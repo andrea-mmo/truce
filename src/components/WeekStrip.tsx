@@ -22,6 +22,7 @@ export function WeekStrip({ days, today, selected, onPick }: Props) {
         {days.map((d) => {
           const key = toYmd(d.date);
           const off = offsetFor(today, d.date);
+          const todayLabel = key === todayKey ? t.common.today : undefined;
           const cls = `day ${d.treatment}${key === todayKey ? ' today' : ''}${key === selKey && key !== todayKey ? ' sel' : ''}${off !== null ? ' pickable' : ''}`;
           const inner = (
             <>
@@ -34,11 +35,12 @@ export function WeekStrip({ days, today, selected, onPick }: Props) {
             </>
           );
           return off === null ? (
-            <div key={key} className={cls}>{inner}</div>
+            <div key={key} className={cls} data-today={todayLabel}>{inner}</div>
           ) : (
             <button
               key={key}
               className={cls}
+              data-today={todayLabel}
               aria-current={key === selKey ? 'date' : undefined}
               aria-label={t.week.open(fmtDate(d.date, { weekday: 'long', day: 'numeric' }))}
               onClick={() => onPick(off)}
